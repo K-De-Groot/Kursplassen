@@ -1,10 +1,18 @@
 // Creating the application builder - use to configure settings and services
+
+using Kursplassen.Api.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Regostering controllers
+// Registering controllers
 builder.Services.AddControllers();
-// Adding OpenAI
+// Adding OpenAPI
 builder.Services.AddOpenApi();
+
+builder.Services.AddDbContext<KursplassenDbContext>(options => 
+    options.UseMySQL(builder.Configuration.GetConnectionString("KursplassenDatabase") 
+    ?? throw new InvalidOperationException("Connection string missing.")));
 
 // Building the application
 var app = builder.Build();
