@@ -12,6 +12,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 // Adding Course Service
 builder.Services.AddScoped<CourseService>();
+// Adding Password Service
+builder.Services.AddScoped<PasswordService>();
 
 builder.Services.AddDbContext<KursplassenDbContext>(options => 
     options.UseMySQL(builder.Configuration.GetConnectionString("KursplassenDatabase") 

@@ -15,6 +15,3 @@ public enum UserRole
     Participant,
     Instructor
 }
-
-// Course → User: A single User navigation property.
-// User → Courses: An ICollection<Course> navigation property.
