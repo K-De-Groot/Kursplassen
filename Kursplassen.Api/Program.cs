@@ -1,6 +1,7 @@
 // Creating the application builder - use to configure settings and services
 
 using Kursplassen.Api.Data;
+using Kursplassen.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Adding OpenAPI
 builder.Services.AddOpenApi();
+// Adding Course Service
+builder.Services.AddScoped<CourseService>();
 
 builder.Services.AddDbContext<KursplassenDbContext>(options => 
     options.UseMySQL(builder.Configuration.GetConnectionString("KursplassenDatabase") 
