@@ -9,5 +9,3 @@ public class Registration
     public DateTime? CancelledAtUtc { get; set; }
     public Guid? ActiveParticipantUserId { get; set; }
 }
-
-// When a participant cancels a registration, the original registration date should remain unchanged.

@@ -14,6 +14,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddScoped<CourseService>();
 // Adding Password Service
 builder.Services.AddScoped<PasswordService>();
+// Adding Development Data Seeder
+builder.Services.AddScoped<DevelopmentDataSeeder>();
 
 builder.Services.AddDbContext<KursplassenDbContext>(options => 
     options.UseMySQL(builder.Configuration.GetConnectionString("KursplassenDatabase") 
@@ -26,6 +28,13 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    
+    using var scope = app.Services.CreateScope();
+
+    var seeder = scope.ServiceProvider
+        .GetRequiredService<DevelopmentDataSeeder>();
+
+    await seeder.SeedAsync();
 }
 
 // HTTPS Redirection - currently listening on local host 5046
