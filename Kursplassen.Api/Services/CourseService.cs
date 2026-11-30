@@ -32,6 +32,50 @@ public class CourseService
         
         return courseResponses;
     }
+    
+    public async Task<CourseResponse?> GetCourseByIdAsync(Guid courseId)
+    {
+        var course = await _context.Courses
+            .Where(c => c.Id == courseId)
+            .FirstOrDefaultAsync();
+
+        if (course == null)
+        {
+            return null;
+        }
+        
+        CourseResponse response = await ReturnCourseResponse(course);
+        
+        return response;
+    }
+
+    public async Task<CourseResponse> CreateCourseAsync(CreateCourseRequest request, Guid ownerUserId)
+    {
+        var now = DateTime.UtcNow;
+        
+        var course = new Course()
+        {
+            Id = Guid.NewGuid(),
+            Title = request.Title,
+            OwnerUserId = ownerUserId,
+            Description = request.Description,
+            Location = request.Location,
+            StartsAtUtc = request.StartsAtUtc,
+            EndsAtUtc = request.EndsAtUtc,
+            Capacity = request.Capacity,
+            Status = request.Status,
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now
+        };
+        
+        _context.Courses.Add(course);
+            
+        await _context.SaveChangesAsync();
+        
+        CourseResponse response = await ReturnCourseResponse(course);
+        
+        return response;
+    }
 
     public async Task<int> CountActiveRegistrationsAsync(Guid courseId)
     {

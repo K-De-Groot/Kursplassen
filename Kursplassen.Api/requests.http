@@ -1,0 +1,7 @@
+﻿POST http://localhost:5046/api/auth/login
+Content-Type: application/json
+
+{
+"email": "nonexistent@example.com",
+"password": "TestPassword123!"
+}

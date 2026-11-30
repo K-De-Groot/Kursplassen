@@ -172,6 +172,8 @@ public class DevelopmentDataSeeder
             return;
         }
 
+        var now = DateTime.UtcNow;
+        
         var course = new Course
         {
             Id = courseId,
@@ -183,8 +185,8 @@ public class DevelopmentDataSeeder
             EndsAtUtc = endsAtUtc,
             Capacity = capacity,
             Status = status,
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now
         };
         
         _context.Courses.Add(course);

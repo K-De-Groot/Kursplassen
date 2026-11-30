@@ -3,17 +3,65 @@
 using Kursplassen.Api.Data;
 using Kursplassen.Api.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
+string jwtIssuer = builder.Configuration["Jwt:Issuer"] 
+                   ?? throw new InvalidOperationException("JWT issuer configuration missing.");
+
+string jwtAudience = builder.Configuration["Jwt:Audience"] 
+                     ?? throw new InvalidOperationException("JWT audience configuration missing.");
+
+string jwtKey = builder.Configuration["Jwt:Key"]
+                ?? throw new  InvalidOperationException("JWT signing key configuration missing.");
+
+byte[] jwtKeyBytes = Convert.FromBase64String(jwtKey);
+
+if (jwtKeyBytes.Length != 32)
+{
+    throw new InvalidOperationException("JWT signing key must contain 32 bytes.");
+}
+
+SymmetricSecurityKey signingKey = new SymmetricSecurityKey(jwtKeyBytes);
+
 // Registering controllers
 builder.Services.AddControllers();
+
 // Adding OpenAPI
 builder.Services.AddOpenApi();
+
+// Configure JWT authentication
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidIssuer = jwtIssuer,
+        ValidateAudience = true,
+        ValidAudience = jwtAudience,
+        ValidateLifetime = true,
+        RequireExpirationTime = true,
+        ClockSkew = TimeSpan.Zero,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = signingKey,
+    };
+});
+
 // Adding Course Service
 builder.Services.AddScoped<CourseService>();
+
 // Adding Password Service
 builder.Services.AddScoped<PasswordService>();
+
+// Adding Auth Service
+builder.Services.AddScoped<AuthService>();
+
+// Adding JwtTokenService
+builder.Services.AddScoped<JwtTokenService>();
+
 // Adding Development Data Seeder
 builder.Services.AddScoped<DevelopmentDataSeeder>();
 
@@ -39,6 +87,9 @@ if (app.Environment.IsDevelopment())
 
 // HTTPS Redirection - currently listening on local host 5046
 app.UseHttpsRedirection();
+
+// Authentication
+app.UseAuthentication();
 
 // Authorisation
 app.UseAuthorization();

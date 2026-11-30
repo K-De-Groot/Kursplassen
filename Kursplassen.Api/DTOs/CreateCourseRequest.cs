@@ -41,6 +41,20 @@ public class CreateCourseRequest : IValidatableObject
                 "End date is required.",
                 new[] { nameof(EndsAtUtc) });
         }
+
+        if (string.IsNullOrWhiteSpace(Title))
+        {
+            yield return new ValidationResult(
+                "Title is required",
+                new[] { nameof(Title) });
+        }
+        
+        if (string.IsNullOrWhiteSpace(Location))
+        {
+            yield return new ValidationResult(
+                "Location is required",
+                new[] { nameof(Location) });
+        }
     }
     
     [Required]

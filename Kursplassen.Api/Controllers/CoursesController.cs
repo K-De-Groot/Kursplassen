@@ -21,4 +21,17 @@ public class CoursesController : ControllerBase
         var courses = await _courseService.GetCoursesAsync();
         return Ok(courses);
     }
+    
+    [HttpGet("{courseId}")]
+    public async Task<IActionResult> GetCourseByIdAsync(Guid courseId)
+    {
+        var course = await _courseService.GetCourseByIdAsync(courseId);
+        
+        if (course == null)
+        {
+            return NotFound();
+        }
+        
+        return Ok(course);
+    }
 }
