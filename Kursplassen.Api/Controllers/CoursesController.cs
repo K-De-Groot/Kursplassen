@@ -1,5 +1,6 @@
 ﻿using Kursplassen.Api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Kursplassen.Api.Controllers;
 

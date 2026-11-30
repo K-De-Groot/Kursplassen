@@ -50,6 +50,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
     };
 });
 
+// Adding Authorisation
+builder.Services.AddAuthorization();
+
 // Adding Course Service
 builder.Services.AddScoped<CourseService>();
 
