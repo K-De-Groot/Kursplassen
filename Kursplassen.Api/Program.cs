@@ -1,6 +1,7 @@
 // Creating the application builder - use to configure settings and services
 
 using Kursplassen.Api.Data;
+using Kursplassen.Api.Middleware;
 using Kursplassen.Api.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -72,8 +73,16 @@ builder.Services.AddDbContext<KursplassenDbContext>(options =>
     options.UseMySQL(builder.Configuration.GetConnectionString("KursplassenDatabase") 
     ?? throw new InvalidOperationException("Connection string missing.")));
 
+// Adding exception handler
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+builder.Services.AddProblemDetails();
+
 // Building the application
 var app = builder.Build();
+
+// Global exception handling
+app.UseExceptionHandler();
 
 // Development-only OpenAPI
 if (app.Environment.IsDevelopment())

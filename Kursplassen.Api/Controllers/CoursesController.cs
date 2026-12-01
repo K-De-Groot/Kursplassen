@@ -61,4 +61,25 @@ public class CoursesController : ControllerBase
             new {courseId = course.Id},
             course);
     }
+    
+    [HttpPut("{courseId}")]
+    [Authorize(Roles = "Instructor")]
+    public async Task<IActionResult> UpdateCourseAsync(Guid courseId, [FromBody] UpdateCourseRequest request)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (userIdClaim == null)
+        {
+            return Unauthorized();
+        }
+
+        if (!Guid.TryParse(userIdClaim.Value, out Guid instructorUserId))
+        {
+            return Unauthorized();
+        }
+
+        var course = await _courseService.UpdateCourseAsync(request, instructorUserId, courseId);
+        
+        return Ok(course);
+    }
 }

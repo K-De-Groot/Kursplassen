@@ -1,5 +1,6 @@
 ﻿using Kursplassen.Api.Data;
 using Kursplassen.Api.DTOs;
+using Kursplassen.Api.Exceptions;
 using Kursplassen.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -68,6 +69,45 @@ public class CourseService
         
         _context.Courses.Add(course);
             
+        await _context.SaveChangesAsync();
+        
+        CourseResponse response = await ReturnCourseResponse(course);
+        
+        return response;
+    }
+
+    public async Task<CourseResponse> UpdateCourseAsync(UpdateCourseRequest request, Guid instructorUserId, Guid courseId)
+    {
+        var course = await _context.Courses
+            .FirstOrDefaultAsync(c => c.Id == courseId);
+        
+        if (course == null)
+        {
+            throw new CourseNotFoundException("Course not found.");
+        }
+
+        if (course.OwnerUserId != instructorUserId)
+        {
+            throw new CourseForbiddenException("Only the instructor who owns the course can update it.");
+        }
+
+        int activeRegistrations = await CountActiveRegistrationsAsync(courseId);
+
+        if (activeRegistrations > request.Capacity)
+        {
+            throw new CourseCapacityException(
+                "Invalid capacity. Capacity cannot be less than number of active participants.");
+        }
+
+        course.Title = request.Title;
+        course.Description = request.Description;
+        course.Location = request.Location;
+        course.StartsAtUtc = request.StartsAtUtc;
+        course.EndsAtUtc = request.EndsAtUtc;
+        course.Capacity = request.Capacity;
+        course.Status = request.Status;
+        course.UpdatedAtUtc = DateTime.UtcNow;
+
         await _context.SaveChangesAsync();
         
         CourseResponse response = await ReturnCourseResponse(course);
