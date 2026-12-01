@@ -1,7 +1,1 @@
-﻿POST http://localhost:5046/api/auth/login
-Content-Type: application/json
-
-{
-"email": "nonexistent@example.com",
-"password": "TestPassword123!"
-}
+﻿GET http://localhost:5046/api/courses/141d7fd0-bff2-4764-9bf0-e2fdc66de21b

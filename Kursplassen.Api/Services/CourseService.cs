@@ -13,9 +13,7 @@ public class CourseService
     {
         _context = context;
     }
-    
-    // Status = published
-    // StartsAtUtc, later than current UTC time
+
     public async Task<List<CourseResponse>> GetCoursesAsync()
     {
         var courses = await _context.Courses

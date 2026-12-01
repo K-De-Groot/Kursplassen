@@ -1,6 +1,8 @@
 ﻿using Kursplassen.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Kursplassen.Api.DTOs;
+using System.Security.Claims;
 
 namespace Kursplassen.Api.Controllers;
 
@@ -34,5 +36,29 @@ public class CoursesController : ControllerBase
         }
         
         return Ok(course);
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "Instructor")]
+    public async Task<IActionResult> CreateCourseAsync([FromBody] CreateCourseRequest request)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (userIdClaim == null)
+        {
+            return Unauthorized();
+        }
+
+        if (!Guid.TryParse(userIdClaim.Value, out Guid ownerUserId))
+        {
+            return Unauthorized();
+        }
+        
+        var course = await _courseService.CreateCourseAsync(request, ownerUserId);
+        
+        return CreatedAtAction(
+            "GetCourseById",
+            new {courseId = course.Id},
+            course);
     }
 }
