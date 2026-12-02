@@ -90,4 +90,27 @@ public class RegistrationService
             r.CourseId == courseId && 
             r.CancelledAtUtc == null);
     }
+
+    public async Task<List<MyRegistrationResponse>> GetMyRegistrationsAsync(Guid participantUserId)
+    {
+        var registrationsQuery = _context.Registrations.AsNoTracking()
+            .Where(r => r.ParticipantUserId == participantUserId)
+            .Join(_context.Courses, 
+                registration => registration.CourseId,
+                course => course.Id,
+                (registration, course) => new {registration, course})
+            .OrderByDescending(r => r.registration.RegisteredAtUtc)
+            .Select(r => new MyRegistrationResponse
+            {
+                Id = r.registration.Id,
+                CourseId = r.registration.CourseId,
+                CourseTitle = r.course.Title,
+                StartsAtUtc = r.course.StartsAtUtc,
+                Location = r.course.Location,
+                RegisteredAtUtc = r.registration.RegisteredAtUtc,
+                CancelledAtUtc = r.registration.CancelledAtUtc
+            });
+
+        return await registrationsQuery.ToListAsync();
+    }
 }
