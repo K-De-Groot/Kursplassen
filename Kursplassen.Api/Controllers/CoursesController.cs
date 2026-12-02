@@ -82,4 +82,25 @@ public class CoursesController : ControllerBase
         
         return Ok(course);
     }
+
+    [HttpDelete("{courseId}")]
+    [Authorize(Roles = "Instructor")]
+    public async Task<IActionResult> DeleteCourseAsync(Guid courseId)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (userIdClaim == null)
+        {
+            return Unauthorized();
+        }
+
+        if (!Guid.TryParse(userIdClaim.Value, out Guid instructorUserId))
+        {
+            return Unauthorized();
+        }
+
+        await _courseService.DeleteCourseAsync(courseId, instructorUserId);
+        
+        return NoContent();
+    }
 }

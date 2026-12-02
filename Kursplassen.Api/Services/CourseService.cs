@@ -115,6 +115,39 @@ public class CourseService
         return response;
     }
 
+    public async Task DeleteCourseAsync(Guid courseId, Guid instructorUserId)
+    {
+        var course = await _context.Courses
+            .FirstOrDefaultAsync(c => c.Id == courseId);
+        
+        if (course == null)
+        {
+            throw new CourseNotFoundException("Course not found.");
+        }
+
+        if (course.OwnerUserId != instructorUserId)
+        {
+            throw new CourseForbiddenException("Only the instructor who owns the course can delete it.");
+        }
+        
+        int activeRegistrations = await CountActiveRegistrationsAsync(courseId);
+        
+        if (activeRegistrations > 0)
+        {
+            throw new CourseCapacityException(
+                "Cannot delete a course with active registrations.");
+        }
+        
+        var cancelledRegistrations = await _context.Registrations
+            .Where(r => r.CourseId == courseId && r.CancelledAtUtc != null)
+            .ToListAsync();
+        
+        _context.Registrations.RemoveRange(cancelledRegistrations);
+        _context.Courses.Remove(course);
+
+        await _context.SaveChangesAsync();
+    }
+
     public async Task<int> CountActiveRegistrationsAsync(Guid courseId)
     {
         return await _context.Registrations.CountAsync(r => 
