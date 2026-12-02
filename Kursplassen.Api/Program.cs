@@ -31,6 +31,9 @@ SymmetricSecurityKey signingKey = new SymmetricSecurityKey(jwtKeyBytes);
 // Registering controllers
 builder.Services.AddControllers();
 
+// Registering Health Checks
+builder.Services.AddHealthChecks();
+
 // Adding OpenAPI
 builder.Services.AddOpenApi();
 
@@ -111,6 +114,9 @@ app.UseAuthorization();
 
 // Mapping controllers
 app.MapControllers();
+
+// Mapping Health Checks
+app.MapHealthChecks("/health");
 
 // Running the application
 app.Run();

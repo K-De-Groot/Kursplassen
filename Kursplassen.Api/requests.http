@@ -134,3 +134,6 @@ Authorization: Bearer {{participantToken}}
 ### Re-register after cancellation
 POST http://localhost:5046/api/courses/54c275d0-7a2f-4989-99ed-33f4c7cc8d91/registrations
 Authorization: Bearer {{participantToken}}
+
+### API health check
+GET http://localhost:5046/health
