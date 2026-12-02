@@ -12,10 +12,12 @@ namespace Kursplassen.Api.Controllers;
 public class CoursesController : ControllerBase
 {
     private readonly CourseService _courseService;
+    private readonly RegistrationService _registrationService;
     
-    public CoursesController(CourseService courseService)
+    public CoursesController(CourseService courseService, RegistrationService registrationService)
     {
         _courseService = courseService;
+        _registrationService = registrationService;
     }
     
     [HttpGet]
@@ -61,6 +63,28 @@ public class CoursesController : ControllerBase
             new {courseId = course.Id},
             course);
     }
+
+    [HttpPost("{courseId}/registrations")]
+    [Authorize(Roles = "Participant")]
+    public async Task<IActionResult> RegisterForCourseAsync(Guid courseId)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (userIdClaim == null)
+        {
+            return Unauthorized();
+        }
+
+        if (!Guid.TryParse(userIdClaim.Value, out Guid participantUserId))
+        {
+            return Unauthorized();
+        }
+
+        var registration = await _registrationService.RegisterForCourseAsync(courseId, participantUserId);
+
+        return StatusCode(201, registration);
+    }
+    
     
     [HttpPut("{courseId}")]
     [Authorize(Roles = "Instructor")]

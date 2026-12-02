@@ -57,6 +57,9 @@ builder.Services.AddAuthorization();
 // Adding Course Service
 builder.Services.AddScoped<CourseService>();
 
+// Adding Registration Service
+builder.Services.AddScoped<RegistrationService>();
+
 // Adding Password Service
 builder.Services.AddScoped<PasswordService>();
 
