@@ -111,3 +111,26 @@ GET http://localhost:5046/api/registrations/mine
 ### Get my registrations — Instructor
 GET http://localhost:5046/api/registrations/mine
 Authorization: Bearer {{instructorToken}}
+
+### Cancel Introduction to C# registration
+DELETE http://localhost:5046/api/registrations/211ea974-8d7b-4877-9d48-a31534141c48
+Authorization: Bearer {{participantToken}}
+
+### Test cancellation by another participant
+DELETE http://localhost:5046/api/registrations/211ea974-8d7b-4877-9d48-a31534141c48
+Authorization: Bearer {{participantToken2}}
+
+### Cancel registration without authentication
+DELETE http://localhost:5046/api/registrations/cbf8f1a0-da9e-45e3-89ea-2548b16ff6fe
+
+### Instructor attempts to cancel a registration
+DELETE http://localhost:5046/api/registrations/cbf8f1a0-da9e-45e3-89ea-2548b16ff6fe
+Authorization: Bearer {{instructorToken}}
+
+### Cancel nonexistent registration
+DELETE http://localhost:5046/api/registrations/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{participantToken}}
+
+### Re-register after cancellation
+POST http://localhost:5046/api/courses/54c275d0-7a2f-4989-99ed-33f4c7cc8d91/registrations
+Authorization: Bearer {{participantToken}}

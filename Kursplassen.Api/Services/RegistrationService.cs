@@ -113,4 +113,26 @@ public class RegistrationService
 
         return await registrationsQuery.ToListAsync();
     }
+
+    public async Task CancelMyRegistrationAsync(Guid registrationId, Guid participantUserId)
+    {
+        var registration = await _context.Registrations.FirstOrDefaultAsync(
+            r => r.Id == registrationId &&
+                 r.ParticipantUserId == participantUserId);
+        
+        if (registration == null)
+        {
+            throw new RegistrationNotFoundException("Registration not found.");
+        }
+
+        if (registration.CancelledAtUtc != null)
+        {
+            throw new RegistrationConflictException("Registration has already been cancelled.");
+        }
+        
+        registration.CancelledAtUtc = DateTime.UtcNow;
+        registration.ActiveParticipantUserId = null;
+
+        await _context.SaveChangesAsync();
+    }
 }

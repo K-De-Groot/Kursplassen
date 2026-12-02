@@ -22,6 +22,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             CourseNotFoundException => StatusCodes.Status404NotFound,
             CourseForbiddenException => StatusCodes.Status403Forbidden,
             CourseCapacityException => StatusCodes.Status409Conflict,
+            RegistrationNotFoundException => StatusCodes.Status404NotFound,
             RegistrationConflictException => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status500InternalServerError, 
         };

@@ -37,4 +37,25 @@ public class RegistrationsController : ControllerBase
 
         return Ok(registrations);
     }
+
+    [HttpDelete("{registrationId:guid}")]
+    [Authorize(Roles = "Participant")]
+    public async Task<IActionResult> CancelRegistrationsAsync(Guid registrationId)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+        
+        if (userIdClaim == null)
+        {
+            return Unauthorized();
+        }
+
+        if (!Guid.TryParse(userIdClaim.Value, out Guid participantUserId))
+        {
+            return Unauthorized();
+        }
+
+        await _registrationService.CancelMyRegistrationAsync(registrationId, participantUserId);
+
+        return NoContent();
+    }
 }
