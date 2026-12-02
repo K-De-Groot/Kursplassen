@@ -6,6 +6,7 @@ using Kursplassen.Api.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Kursplassen.Api.HealthChecks;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,7 +33,8 @@ SymmetricSecurityKey signingKey = new SymmetricSecurityKey(jwtKeyBytes);
 builder.Services.AddControllers();
 
 // Registering Health Checks
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database");
 
 // Adding OpenAPI
 builder.Services.AddOpenApi();
