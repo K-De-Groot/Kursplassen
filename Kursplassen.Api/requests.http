@@ -1,1 +1,98 @@
-﻿GET http://localhost:5046/api/courses/141d7fd0-bff2-4764-9bf0-e2fdc66de21b
+﻿### Register a test participant
+POST http://localhost:5046/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "participant.test@example.com",
+  "password": "{{participantPassword}}",
+  "displayName": "Test Participant",
+  "role": "Participant"
+}
+
+### Login as participant 1
+POST http://localhost:5046/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "participant.test@example.com",
+  "password": "{{participantPassword}}"
+}
+
+### Login as participant 2
+POST http://localhost:5046/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "sara@example.com",
+  "password": "{{participantPassword}}"
+}
+
+### Login as instructor
+POST http://localhost:5046/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "omar@example.com",
+  "password": "{{participantPassword}}"
+}
+
+### Register participant for Introduction to C#
+POST http://localhost:5046/api/courses/54c275d0-7a2f-4989-99ed-33f4c7cc8d91/registrations
+Authorization: Bearer {{participantToken}}
+
+### Register for nonexistent course
+POST http://localhost:5046/api/courses/99999999-9999-9999-9999-999999999999/registrations
+Authorization: Bearer {{participantToken}}
+
+### Register for draft course
+POST http://localhost:5046/api/courses/33333333-3333-3333-3333-333333333333/registrations
+Authorization: Bearer {{participantToken}}
+
+### Register for already-started course
+POST http://localhost:5046/api/courses/55555555-5555-5555-5555-555555555555/registrations
+Authorization: Bearer {{participantToken}}
+
+### Register for a full course
+POST http://localhost:5046/api/courses/22222222-2222-2222-2222-222222222222/registrations
+Authorization: Bearer {{participantToken}}
+
+### Test full course with a new participant
+POST http://localhost:5046/api/courses/22222222-2222-2222-2222-222222222222/registrations
+Authorization: Bearer {{participantToken}}
+
+### Registration without authentication
+POST http://localhost:5046/api/courses/54c275d0-7a2f-4989-99ed-33f4c7cc8d91/registrations
+
+### Instructor attempts to register
+POST http://localhost:5046/api/courses/54c275d0-7a2f-4989-99ed-33f4c7cc8d91/registrations
+Authorization: Bearer {{instructorToken}}
+
+### Create concurrency test course
+POST http://localhost:5046/api/courses
+Authorization: Bearer {{instructorToken}}
+Content-Type: application/json
+
+{
+  "title": "Concurrency Test Course 3",
+  "description": "Testing simultaneous registrations with only one available place.",
+  "startsAtUtc": "2027-01-20T10:00:00Z",
+  "endsAtUtc": "2027-01-20T12:00:00Z",
+  "location": "Online",
+  "capacity": 1,
+  "status": 1
+}
+
+### Publish concurrency test course
+PUT http://localhost:5046/api/courses/0a040434-7c6a-4bfb-9de2-9cb623c62302
+Authorization: Bearer {{instructorToken}}
+Content-Type: application/json
+
+{
+  "title": "Concurrency Test Course 2",
+  "description": "Testing simultaneous registrations.",
+  "startsAtUtc": "2027-01-20T10:00:00Z",
+  "endsAtUtc": "2027-01-20T12:00:00Z",
+  "location": "Online",
+  "capacity": 1,
+  "status": 1
+}
