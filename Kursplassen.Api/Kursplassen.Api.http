@@ -1,6 +1,0 @@
-@Kursplassen.Api_HostAddress = http://localhost:5046
-
-GET {{Kursplassen.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
