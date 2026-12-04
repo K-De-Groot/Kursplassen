@@ -122,3 +122,5 @@ app.MapHealthChecks("/health");
 
 // Running the application
 app.Run();
+
+public partial class Program { }
