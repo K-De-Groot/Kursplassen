@@ -1,89 +1,82 @@
-﻿### Register a test participant
-POST http://localhost:5046/api/auth/register
+﻿@baseUrl = http://localhost:5046
+
+### Register a new participant (201 Created)
+# Use a unique email address for each successful registration.
+# Reusing an existing email returns 409 Conflict.
+POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
 {
-  "email": "kalisha@example.com",
-  "password": "{{participantPassword}}",
-  "displayName": "Test Participant",
-  "role": "Participant"
+  "email": "newparticipant3@example.com",
+  "password": "TestPassword123!",
+  "displayName": "New Test Participant"
 }
 
-### Login as participant 1
-POST http://localhost:5046/api/auth/login
+### Login as participant 1 (Nora)
+POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "{{participantEmail}}",
-  "password": "{{participantPassword}}"
+  "email": "nora@example.com",
+  "password": "TestPassword123!"
 }
 
-### Login as participant 2
-POST http://localhost:5046/api/auth/login
+> {%
+    client.global.set("participantToken", response.body.token);
+%}
+
+### Login as participant 2 (Emil)
+POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "{{participantEmail2}}",
-  "password": "{{participantPassword2}}"
+  "email": "emil@example.com",
+  "password": "TestPassword123!"
 }
 
-### Login as instructor
-POST http://localhost:5046/api/auth/login
+> {%
+    client.global.set("participantToken2", response.body.token);
+%}
+
+### Login as instructor (Development only)
+POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "{{instructorEmail}}",
-  "password": "{{instructorPassword}}"
+  "email": "ida@example.com",
+  "password": "TestPassword123!"
 }
 
-### Register participant for Introduction to C#
-POST http://localhost:5046/api/courses/54c275d0-7a2f-4989-99ed-33f4c7cc8d91/registrations
-Authorization: Bearer {{participantToken}}
+> {%
+    client.global.set("instructorToken", response.body.token);
+%}
 
-### Register for nonexistent course
-POST http://localhost:5046/api/courses/99999999-9999-9999-9999-999999999999/registrations
-Authorization: Bearer {{participantToken}}
+### Get all courses
+GET {{baseUrl}}/api/courses
 
-### Register for draft course
-POST http://localhost:5046/api/courses/33333333-3333-3333-3333-333333333333/registrations
-Authorization: Bearer {{participantToken}}
-
-### Register for already-started course
-POST http://localhost:5046/api/courses/55555555-5555-5555-5555-555555555555/registrations
-Authorization: Bearer {{participantToken}}
-
-### Register for a full course
-POST http://localhost:5046/api/courses/22222222-2222-2222-2222-222222222222/registrations
-Authorization: Bearer {{participantToken}}
-
-### Test full course with a new participant
-POST http://localhost:5046/api/courses/22222222-2222-2222-2222-222222222222/registrations
-Authorization: Bearer {{participantToken}}
-
-### Registration without authentication
-POST http://localhost:5046/api/courses/54c275d0-7a2f-4989-99ed-33f4c7cc8d91/registrations
-
-### Instructor attempts to register
-POST http://localhost:5046/api/courses/54c275d0-7a2f-4989-99ed-33f4c7cc8d91/registrations
-Authorization: Bearer {{instructorToken}}
-
-### Create concurrency test course
-POST http://localhost:5046/api/courses
+### Create capacity test course
+POST {{baseUrl}}/api/courses
 Authorization: Bearer {{instructorToken}}
 Content-Type: application/json
 
 {
   "title": "Concurrency Test Course 3",
-  "description": "Testing simultaneous registrations with only one available place.",
+  "description": "Testing registration capacity with only one available place.",
   "startsAtUtc": "2027-01-20T10:00:00Z",
   "endsAtUtc": "2027-01-20T12:00:00Z",
   "location": "Online",
   "capacity": 1,
   "status": 1
 }
+> {%
+    client.global.set("courseId", response.body.id);
+%}
 
-### Publish concurrency test course
-PUT http://localhost:5046/api/courses/0a040434-7c6a-4bfb-9de2-9cb623c62302
+### Get created course by ID
+GET {{baseUrl}}/api/courses/{{courseId}}
+
+### Update concurrency test course
+PUT {{baseUrl}}/api/courses/{{courseId}}
 Authorization: Bearer {{instructorToken}}
 Content-Type: application/json
 
@@ -97,43 +90,90 @@ Content-Type: application/json
   "status": 1
 }
 
+### Register participant for created course
+POST {{baseUrl}}/api/courses/{{courseId}}/registrations
+Authorization: Bearer {{participantToken}}
+
+> {%
+    client.global.set("registrationId", response.body.id);
+%}
+
+### Register for nonexistent course
+POST {{baseUrl}}/api/courses/99999999-9999-9999-9999-999999999999/registrations
+Authorization: Bearer {{participantToken}}
+
+### Register for draft course
+POST {{baseUrl}}/api/courses/33333333-3333-3333-3333-333333333333/registrations
+Authorization: Bearer {{participantToken}}
+
+### Register for already-started course
+POST {{baseUrl}}/api/courses/55555555-5555-5555-5555-555555555555/registrations
+Authorization: Bearer {{participantToken}}
+
+### Test full course with another participant (Emil)
+POST {{baseUrl}}/api/courses/{{courseId}}/registrations
+Authorization: Bearer {{participantToken2}}
+
+### Registration without authentication
+POST {{baseUrl}}/api/courses/{{courseId}}/registrations
+
+### Instructor attempts to register
+POST {{baseUrl}}/api/courses/{{courseId}}/registrations
+Authorization: Bearer {{instructorToken}}
+
 ### Get my registrations — Participant 1
-GET http://localhost:5046/api/registrations/mine
+GET {{baseUrl}}/api/registrations/mine
 Authorization: Bearer {{participantToken}}
 
 ### Get my registrations — Participant 2
-GET http://localhost:5046/api/registrations/mine
+GET {{baseUrl}}/api/registrations/mine
 Authorization: Bearer {{participantToken2}}
 
 ### Get my registrations — No authentication
-GET http://localhost:5046/api/registrations/mine
+GET {{baseUrl}}/api/registrations/mine
 
 ### Get my registrations — Instructor
-GET http://localhost:5046/api/registrations/mine
+GET {{baseUrl}}/api/registrations/mine
 Authorization: Bearer {{instructorToken}}
 
-### Cancel Introduction to C# registration
-DELETE http://localhost:5046/api/registrations/211ea974-8d7b-4877-9d48-a31534141c48
-Authorization: Bearer {{participantToken}}
-
 ### Test cancellation by another participant
-DELETE http://localhost:5046/api/registrations/211ea974-8d7b-4877-9d48-a31534141c48
+DELETE {{baseUrl}}/api/registrations/{{registrationId}}
 Authorization: Bearer {{participantToken2}}
 
 ### Cancel registration without authentication
-DELETE http://localhost:5046/api/registrations/cbf8f1a0-da9e-45e3-89ea-2548b16ff6fe
+DELETE {{baseUrl}}/api/registrations/{{registrationId}}
 
 ### Instructor attempts to cancel a registration
-DELETE http://localhost:5046/api/registrations/cbf8f1a0-da9e-45e3-89ea-2548b16ff6fe
+DELETE {{baseUrl}}/api/registrations/{{registrationId}}
 Authorization: Bearer {{instructorToken}}
 
+### Cancel participant registration
+DELETE {{baseUrl}}/api/registrations/{{registrationId}}
+Authorization: Bearer {{participantToken}}
+
 ### Cancel nonexistent registration
-DELETE http://localhost:5046/api/registrations/00000000-0000-0000-0000-000000000000
+DELETE {{baseUrl}}/api/registrations/00000000-0000-0000-0000-000000000000
 Authorization: Bearer {{participantToken}}
 
 ### Re-register after cancellation
-POST http://localhost:5046/api/courses/54c275d0-7a2f-4989-99ed-33f4c7cc8d91/registrations
+POST {{baseUrl}}/api/courses/{{courseId}}/registrations
 Authorization: Bearer {{participantToken}}
 
+> {%
+    client.global.set("registrationId", response.body.id);
+%}
+
 ### API health check
-GET http://localhost:5046/health
+GET {{baseUrl}}/health
+
+### Attempt to delete course with active registrations (should fail)
+DELETE {{baseUrl}}/api/courses/{{courseId}}
+Authorization: Bearer {{instructorToken}}
+
+### Cancel registration before deleting course
+DELETE {{baseUrl}}/api/registrations/{{registrationId}}
+Authorization: Bearer {{participantToken}}
+
+### Successfully delete course without active registrations
+DELETE {{baseUrl}}/api/courses/{{courseId}}
+Authorization: Bearer {{instructorToken}}
