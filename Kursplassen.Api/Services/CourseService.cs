@@ -3,6 +3,7 @@ using Kursplassen.Api.DTOs;
 using Kursplassen.Api.Exceptions;
 using Kursplassen.Api.Models;
 using Microsoft.EntityFrameworkCore;
+using Kursplassen.Api.Validation;
 
 namespace Kursplassen.Api.Services;
 
@@ -86,18 +87,11 @@ public class CourseService
             throw new CourseNotFoundException("Course not found.");
         }
 
-        if (course.OwnerUserId != instructorUserId)
-        {
-            throw new CourseForbiddenException("Only the instructor who owns the course can update it.");
-        }
+        CourseRules.ValidateOwnership(course.OwnerUserId, instructorUserId);
 
         int activeRegistrations = await CountActiveRegistrationsAsync(courseId);
 
-        if (activeRegistrations > request.Capacity)
-        {
-            throw new CourseCapacityException(
-                "Invalid capacity. Capacity cannot be less than number of active participants.");
-        }
+        CourseRules.ValidateCapacity(activeRegistrations, request.Capacity);
 
         course.Title = request.Title;
         course.Description = request.Description;
@@ -125,10 +119,7 @@ public class CourseService
             throw new CourseNotFoundException("Course not found.");
         }
 
-        if (course.OwnerUserId != instructorUserId)
-        {
-            throw new CourseForbiddenException("Only the instructor who owns the course can delete it.");
-        }
+        CourseRules.ValidateOwnership(course.OwnerUserId, instructorUserId);
         
         int activeRegistrations = await CountActiveRegistrationsAsync(courseId);
         
