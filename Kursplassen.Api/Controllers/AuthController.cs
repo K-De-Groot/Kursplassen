@@ -2,6 +2,7 @@
 using Kursplassen.Api.Services;
 using Kursplassen.Api.DTOs;
 using Kursplassen.Api.Exceptions;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Kursplassen.Api.Controllers;
 
@@ -33,6 +34,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("login")]
     public async Task<IActionResult> LoginAsync([FromBody] LoginRequest request)
     {
         try

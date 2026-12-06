@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Kursplassen.Api.HealthChecks;
+using System.Threading.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,6 +32,23 @@ SymmetricSecurityKey signingKey = new SymmetricSecurityKey(jwtKeyBytes);
 
 // Registering controllers
 builder.Services.AddControllers();
+
+// Adding rate limiter
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("login", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: partition => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+});
 
 // Registering Health Checks
 builder.Services.AddHealthChecks()
@@ -113,6 +131,9 @@ app.UseAuthentication();
 
 // Authorisation
 app.UseAuthorization();
+
+// Rate limiting
+app.UseRateLimiter();
 
 // Mapping controllers
 app.MapControllers();

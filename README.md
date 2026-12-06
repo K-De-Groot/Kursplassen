@@ -200,11 +200,11 @@ New accounts created through the registration endpoint are assigned the `Partici
 
 ### Registrations
 
-| Method | Endpoint                  | Description                                            |
-|--------|---------------------------|--------------------------------------------------------|
-| POST   | `/api/registrations`      | Register for a course (Participant)                    |
-| GET    | `/api/registrations/mine` | Retrieve the authenticated participant's registrations |
-| DELETE | `/api/registrations/{id}` | Cancel the authenticated participant's registration    |
+| Method | Endpoint                                | Description                                            |
+|--------|-----------------------------------------|--------------------------------------------------------|
+| POST   | `/api/courses/{courseId}/registrations` | Register for a course (Participant)                    |
+| GET    | `/api/registrations/mine`               | Retrieve the authenticated participant's registrations |
+| DELETE | `/api/registrations/{id}`               | Cancel the authenticated participant's registration    |
 
 ### Health Check
 
@@ -300,6 +300,15 @@ checks ensure that instructors can modify only their own courses and participant
 their own registrations.
 
 Passwords are stored as hashes rather than plaintext.
+
+### Rate Limiting
+The login endpoint uses a fixed-window rate limiter that allows five requests
+per minute per client IP address.
+
+Requests exceeding this limit receive HTTP 429 (Too Many Requests).
+
+Rate limiting was applied to login to reduce repeated authentication attempts
+and help protect against automated password-guessing attacks.
 
 ### Error Handling
 The application uses a global exception handler to provide consistent HTTP error responses.
