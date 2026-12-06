@@ -152,6 +152,18 @@ successful check returns HTTP `200 OK`.
 When running in the `Development` environment, the application automatically seeds development users, 
 courses, and registrations if they do not already exist.
 
+### OpenAPI Documentation
+
+The API automatically generates an OpenAPI 3.1 document in the Development
+environment.
+
+The document is available at:
+
+http://localhost:5046/openapi/v1.json
+
+It describes the available API endpoints, request parameters, and request
+DTO schemas.
+
 ### Development Test Data
 When running in the `Development` environment, the application automatically seeds sample users, 
 courses, and registrations for testing.

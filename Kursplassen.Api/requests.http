@@ -72,6 +72,21 @@ Content-Type: application/json
     client.global.set("courseId", response.body.id);
 %}
 
+### Create capacity test course - invalid data
+POST {{baseUrl}}/api/courses
+Authorization: Bearer {{instructorToken}}
+Content-Type: application/json
+
+{
+  "title": "Concurrency Test Course 3",
+  "description": "Testing registration capacity with only one available place.",
+  "startsAtUtc": "2027-01-20T10:00:00Z",
+  "endsAtUtc": "2027-01-20T12:00:00Z",
+  "location": "Online",
+  "capacity": 0,
+  "status": 1
+}
+
 ### Get created course by ID
 GET {{baseUrl}}/api/courses/{{courseId}}
 
