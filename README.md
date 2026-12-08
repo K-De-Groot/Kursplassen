@@ -11,6 +11,24 @@ available courses, register for courses, and cancel their registrations.
 The application includes JWT authentication, role-based authorization, and business rule validation, 
 including course capacity limits and registration deadlines.
 
+## Table of Contents
+
+- [Technologies](#technologies)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+    - [Prerequisites](#prerequisites)
+    - [MySQL Database Setup](#mysql-database-setup)
+    - [Application Configuration](#application-configuration)
+    - [Database Migrations](#database-migrations)
+    - [Running the Application](#running-the-application)
+    - [OpenAPI Documentation](#openapi-documentation)
+    - [Development Test Data](#development-test-data)
+- [API Endpoints](#api-endpoints)
+- [Business Rules](#business-rules)
+- [Testing](#testing)
+- [Design Decisions](#design-decisions)
+- [AI Usage and Reflection](#ai-usage-and-reflection)
+
 ## Technologies
 - **Language:** C#
 - **Framework:** ASP.NET Core (.NET 10)
