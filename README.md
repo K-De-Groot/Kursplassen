@@ -81,6 +81,13 @@ The application connects to MySQL through `127.0.0.1:3306`.
 **Note:** These commands start an existing Docker container. A new environment requires a MySQL container 
 to be created and configured separately. Database credentials are not included in the repository.
 
+**Note for examiners:** The MySQL Docker image (`yngvemag/ga-mysql-db`) was provided by Goxstad Akademiet for 
+development. The command `docker start ga-mysql-2025` refers to my existing local container.
+
+When running the project on another computer, a new MySQL container must be created, or an existing MySQL server can be 
+used. The database connection string must be configured accordingly, and the Entity Framework Core migrations must be 
+applied before starting the API.
+
 ### Application Configuration
 The application uses .NET User Secrets to store sensitive configuration during development.
 
