@@ -8,7 +8,7 @@ Core for data access.
 The system allows instructors to create, update, and delete courses, while participants can browse 
 available courses, register for courses, and cancel their registrations.
 
-The application includes JWT authentication, role-based authorization, and business rule validation, 
+The application includes JWT authentication, role-based authorisation, and business rule validation, 
 including course capacity limits and registration deadlines.
 
 ## Table of Contents
@@ -135,6 +135,22 @@ Replace the placeholder username and password with the credentials for your MySQ
 The JWT issuer, audience, and signing key must also be configured before starting the application. 
 The signing key must be a Base64-encoded value representing exactly 32 bytes.
 
+
+For example, configure the JWT settings using:
+```bash
+dotnet user-secrets set "Jwt:Issuer" "Kursplassen.Api" --project Kursplassen.Api
+dotnet user-secrets set "Jwt:Audience" "Kursplassen.Client" --project Kursplassen.Api
+```
+
+Generate a secure 32-byte signing key using PowerShell:
+```powershell
+$key = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+dotnet user-secrets set "Jwt:Key" $key --project Kursplassen.Api
+```
+
+The issuer and audience values are examples and can be changed, provided they are configured consistently. The signing key must be kept private and must not be included in the submitted project.
+
+
 **Security:** Database credentials and JWT signing keys must not be committed to Git or included in 
 the repository.
 
@@ -171,7 +187,7 @@ During local development, the API is accessible at:
 To verify that the application is running, open:
 [http://localhost:5046/health](http://localhost:5046/health)
 
-The health-check endpoint verifies the application's health, including database connectivity. A 
+The health check endpoint verifies the application's health, including database connectivity. A 
 successful check returns HTTP `200 OK`.
 
 When running in the `Development` environment, the application automatically seeds development users, 
@@ -251,7 +267,7 @@ New accounts created through the registration endpoint are assigned the `Partici
 
 Protected endpoints require a valid JWT token in the `Authorization: Bearer <token>` header.
 
-The API uses role-based authorization to restrict instructor and participant operations.
+The API uses role-based authorisation to restrict instructor and participant operations.
 
 ## Business Rules
 The application enforces business rules to maintain data integrity and prevent invalid operations.
@@ -300,6 +316,12 @@ Manual API testing is performed using the Rider HTTP Client.
 Example requests are available in:
 `Kursplassen.Api/requests.http`
 
+The HTTP client environment variables are provided in `Kursplassen.Api/http-client.env.json`. Select the `dev` 
+environment in Rider when running the example requests. The file contains development-only test credentials.
+
+The account `kalisha@example.com` is not automatically seeded and must be registered before using requests that depend 
+on it.
+
 The file includes requests for authentication, course management, registrations, and health checks.
 
 It also demonstrates error scenarios, including unauthorised access, insufficient permissions, 
@@ -329,10 +351,10 @@ foreign keys.
 
 Cancelled registrations are retained in the database to preserve registration history.
 
-### Authentication and Authorization
+### Authentication and Authorisation
 JWT authentication is used to identify users and protect endpoints.
 
-Role-based authorization distinguishes between instructors and participants. Additional ownership 
+Role-based authorisation distinguishes between instructors and participants. Additional ownership 
 checks ensure that instructors can modify only their own courses and participants can manage only 
 their own registrations.
 
