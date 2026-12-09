@@ -28,6 +28,7 @@ including course capacity limits and registration deadlines.
 - [Testing](#testing)
 - [Design Decisions](#design-decisions)
 - [AI Usage and Reflection](#ai-usage-and-reflection)
+- [Portfolio Reflection](#portfolio-reflection)
 
 ## Technologies
 - **Language:** C#
@@ -400,3 +401,25 @@ using them.
 Overall, AI helped me work through technical challenges, improve the structure of the application, 
 and document the project more clearly. I remain responsible for the final implementation and the 
 technical decisions made throughout the project.
+
+## Portfolio Reflection
+For this examination, I chose to submit Kursplassen, a REST API developed specifically for the 
+Advanced Programming examination. I decided to focus on building a complete application rather 
+than reusing code from previous assignments.
+
+The submission includes the API source code, database models and migrations, automated tests, 
+HTTP request examples, documentation, Git commit history, and a video presentation.
+
+I chose to include these elements because they demonstrate different aspects of my backend 
+development skills. The API demonstrates my ability to work with ASP.NET Core, Entity 
+Framework Core, MySQL, JWT authentication, authorisation, and business logic. The automated 
+tests demonstrate how I verify functionality and expected behaviour, while the HTTP examples 
+make it easier to test the application manually.
+
+The README documents the architecture, technical decisions, and instructions for running the 
+project. The Git history demonstrates how the solution developed over time, including the 
+implementation of features, testing, and improvements. The video presentation allows me to 
+demonstrate the application and explain my decisions.
+
+Together, these elements provide evidence of my understanding of backend development, my 
+implementation process, and my ability to explain and evaluate my own work.
